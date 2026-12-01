@@ -5,11 +5,11 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/sonujha78/slo-guard-frontend
-    newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
+    newTag: 3bd8c51358a2486dccbd22e704acd8d05ae2832f
   - name: ghcr.io/sonujha78/slo-guard-orders-api
-    newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
+    newTag: 3bd8c51358a2486dccbd22e704acd8d05ae2832f
   - name: ghcr.io/sonujha78/slo-guard-payments-api
-    newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
+    newTag: 3bd8c51358a2486dccbd22e704acd8d05ae2832f
 patches:
   - target:
       kind: Deployment
