@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: dev
 resources:
   - ../../base
+  - orders-api-sealedsecret.yaml
 images:
   - name: ghcr.io/sonujha78/slo-guard-frontend
     newTag: 3bd8c51358a2486dccbd22e704acd8d05ae2832f
