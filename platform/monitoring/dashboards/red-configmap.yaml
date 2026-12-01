@@ -1,0 +1,148 @@
+apiVersion: v1
+data:
+  red.json: |-
+    {
+      "title": "SLO-Guard RED",
+      "uid": "slo-guard-red",
+      "schemaVersion": 39,
+      "refresh": "10s",
+      "time": {
+        "from": "now-15m",
+        "to": "now"
+      },
+      "templating": {
+        "list": [
+          {
+            "name": "namespace",
+            "type": "custom",
+            "label": "Namespace",
+            "query": "dev,staging,prod",
+            "current": {
+              "text": "dev",
+              "value": "dev"
+            },
+            "options": [
+              {
+                "text": "dev",
+                "value": "dev",
+                "selected": true
+              },
+              {
+                "text": "staging",
+                "value": "staging",
+                "selected": false
+              },
+              {
+                "text": "prod",
+                "value": "prod",
+                "selected": false
+              }
+            ]
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Request rate (req/s)",
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "{{service}}",
+              "expr": "sum by (service) (rate(http_requests_total{namespace=\"$namespace\",path!=\"/health\"}[1m]))"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Error rate (5xx %)",
+          "gridPos": {
+            "x": 8,
+            "y": 0,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "{{service}}",
+              "expr": "(sum by (service) (rate(http_requests_total{namespace=\"$namespace\",status=~\"5..\",path!=\"/health\"}[1m])) or sum by (service) (rate(http_requests_total{namespace=\"$namespace\",path!=\"/health\"}[1m])) * 0) / sum by (service) (rate(http_requests_total{namespace=\"$namespace\",path!=\"/health\"}[1m]))"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "p95 latency (s)",
+          "gridPos": {
+            "x": 16,
+            "y": 0,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "{{service}}",
+              "expr": "histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket{namespace=\"$namespace\",path!=\"/health\"}[1m])))"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "logs",
+          "title": "Logs",
+          "gridPos": {
+            "x": 0,
+            "y": 8,
+            "w": 24,
+            "h": 9
+          },
+          "datasource": "Loki",
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "{namespace=\"$namespace\"}"
+            }
+          ]
+        }
+      ]
+    }
+kind: ConfigMap
+metadata:
+  labels:
+    grafana_dashboard: "1"
+  name: slo-guard-red-dashboard
+  namespace: monitoring
