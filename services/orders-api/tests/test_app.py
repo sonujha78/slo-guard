@@ -3,7 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app import app  # noqa: E402
+from app import app
 
 
 def test_health():
