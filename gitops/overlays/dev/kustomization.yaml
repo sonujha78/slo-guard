@@ -32,3 +32,9 @@ patches:
       - op: replace
         path: /spec/strategy/canary/analysis/args/2/value
         value: dev
+  - target:
+      kind: Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: dev.slo-guard.localtest.me

@@ -6,3 +6,4 @@ resources:
   - payments-api.yaml
   - servicemonitor.yaml
   - analysistemplate.yaml
+  - ingress.yaml
