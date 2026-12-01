@@ -9,6 +9,7 @@ prometheus:
     retention: 6h
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
     resources:
       requests:
         cpu: 100m
@@ -19,3 +20,30 @@ alertmanager:
       requests:
         cpu: 10m
         memory: 32Mi
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: default
+      group_by: [alertname, sloth_service, sloth_slo]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes:
+        - matchers: [alertname="Watchdog"]
+          receiver: "null"
+        - matchers: [severity="critical", team="platform"]
+          receiver: oncall-pager
+          repeat_interval: 30m
+        - matchers: [severity="warning", team="platform"]
+          receiver: ticket-queue
+          repeat_interval: 12h
+    inhibit_rules:
+      - source_matchers: [severity="critical"]
+        target_matchers: [severity="warning"]
+        equal: [alertname, sloth_service, sloth_slo]
+    receivers:
+      - name: default
+      - name: "null"
+      - name: oncall-pager
+      - name: ticket-queue

@@ -1,0 +1,40 @@
+version: "prometheus/v1"
+service: "frontend"
+labels:
+  team: platform
+slos:
+  - name: "availability"
+    objective: 99.9
+    description: "99.9% of frontend requests succeed (non-5xx)."
+    sli:
+      events:
+        error_query: sum(rate(http_requests_total{namespace="prod",service="frontend",path!="/health",status=~"5.."}[{{.window}}]))
+        total_query: sum(rate(http_requests_total{namespace="prod",service="frontend",path!="/health"}[{{.window}}]))
+    alerting:
+      name: FrontendAvailability
+      labels:
+        team: platform
+      page_alert:
+        labels:
+          severity: critical
+      ticket_alert:
+        labels:
+          severity: warning
+
+  - name: "latency"
+    objective: 99
+    description: "99% of frontend requests finish within 250ms."
+    sli:
+      events:
+        error_query: sum(rate(http_request_duration_seconds_count{namespace="prod",service="frontend",path!="/health"}[{{.window}}])) - sum(rate(http_request_duration_seconds_bucket{namespace="prod",service="frontend",path!="/health",le="0.25"}[{{.window}}]))
+        total_query: sum(rate(http_request_duration_seconds_count{namespace="prod",service="frontend",path!="/health"}[{{.window}}]))
+    alerting:
+      name: FrontendLatency
+      labels:
+        team: platform
+      page_alert:
+        labels:
+          severity: critical
+      ticket_alert:
+        labels:
+          severity: warning
