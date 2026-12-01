@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: staging
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/sonujha78/slo-guard-frontend
+    newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
+  - name: ghcr.io/sonujha78/slo-guard-orders-api
+    newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
+  - name: ghcr.io/sonujha78/slo-guard-payments-api
+    newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
+patches:
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
