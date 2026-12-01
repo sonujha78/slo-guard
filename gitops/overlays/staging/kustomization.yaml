@@ -12,7 +12,7 @@ images:
     newTag: 7c197f65104860925f9e78c39e7fcc1791d1d223
 patches:
   - target:
-      kind: Deployment
+      kind: Rollout
     patch: |-
       - op: replace
         path: /spec/replicas
@@ -26,3 +26,9 @@ patches:
           limits:
             cpu: 200m
             memory: 128Mi
+  - target:
+      kind: Rollout
+    patch: |-
+      - op: replace
+        path: /spec/strategy/canary/analysis/args/2/value
+        value: staging

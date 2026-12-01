@@ -15,15 +15,37 @@ spec:
       targetPort: http
 
 ---
-# Source: service/templates/deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
+# Source: service/templates/rollout.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: payments-api
   labels:
     app: payments-api
 spec:
   replicas: 2
+  revisionHistoryLimit: 2
+  strategy:
+    canary:
+      analysis:
+        templates:
+          - templateName: slo-check
+        args:
+          - name: service
+            value: payments-api
+          - name: canary-hash
+            valueFrom:
+              podTemplateHashValue: Latest
+          - name: namespace
+            value: dev
+      steps:
+        - setWeight: 10
+        - pause: {duration: 45s}
+        - setWeight: 30
+        - pause: {duration: 45s}
+        - setWeight: 60
+        - pause: {duration: 45s}
+        - setWeight: 100
   selector:
     matchLabels:
       app: payments-api

@@ -5,3 +5,4 @@ resources:
   - orders-api.yaml
   - payments-api.yaml
   - servicemonitor.yaml
+  - analysistemplate.yaml
