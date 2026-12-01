@@ -4,3 +4,4 @@ resources:
   - frontend.yaml
   - orders-api.yaml
   - payments-api.yaml
+  - servicemonitor.yaml
