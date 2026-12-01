@@ -1,0 +1,6 @@
+data:
+  resource.customizations.health.networking.k8s.io_Ingress: |
+    hs = {}
+    hs.status = "Healthy"
+    hs.message = "kind uses hostPort, no LB address; treated as healthy"
+    return hs
