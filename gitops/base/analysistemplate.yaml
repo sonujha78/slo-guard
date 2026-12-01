@@ -8,15 +8,15 @@ spec:
     - name: canary-hash
     - name: namespace
   metrics:
-    - name: success-rate
+    - name: error-rate
       interval: 30s
       failureLimit: 1
-      successCondition: len(result) == 0 || result[0] >= 0.99
+      successCondition: len(result) == 0 || result[0] <= 0.01
       provider:
         prometheus:
           address: http://kps-kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
           query: |
-            sum(rate(http_requests_total{namespace="{{args.namespace}}",pod=~"{{args.service}}-{{args.canary-hash}}-.*",path!="/health",status!~"5.."}[1m]))
+            (sum(rate(http_requests_total{namespace="{{args.namespace}}",pod=~"{{args.service}}-{{args.canary-hash}}-.*",path!="/health",status=~"5.."}[1m])) or vector(0))
             /
             sum(rate(http_requests_total{namespace="{{args.namespace}}",pod=~"{{args.service}}-{{args.canary-hash}}-.*",path!="/health"}[1m]))
     - name: p95-latency
