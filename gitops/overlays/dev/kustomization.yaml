@@ -39,12 +39,3 @@ patches:
       - op: replace
         path: /spec/rules/0/host
         value: dev.slo-guard.localtest.me
-  - target:
-      kind: Rollout
-      name: payments-api
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/env
-        value:
-          - name: ERROR_RATE
-            value: "1"
